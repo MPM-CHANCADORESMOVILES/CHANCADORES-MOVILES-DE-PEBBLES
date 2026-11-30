@@ -4,12 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Calculadora de Factibilidad — Chancado de Pebbles MPM</title>
-<meta name="description" content="Calculadora interactiva de VAN, TIR y payback para el servicio de chancado móvil de pebbles con financiamiento 100% leasing (MPM / Teck Quebrada Blanca). Compara Astec FT200CC, RM120X y Trakpactor 320SR en vivo.">
+<meta name="description" content="Calculadora interactiva de VAN, TIR, payback y puntos de quiebre para el servicio de chancado móvil de pebbles con financiamiento 100% leasing (MPM / Teck Quebrada Blanca).">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<!-- Librería Chart.js para el gráfico de Monte Carlo -->
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <style>
   :root {
     --bg: #F5F9F3;
@@ -227,7 +225,7 @@
   tbody tr.flujo-row td { font-weight: 700; background: var(--surface-2); }
   .table-scroll { overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
   .table-scroll table { min-width: 560px; }
-  .cohort-table-scroll table, .amort-table-scroll table, .comp-table-scroll table { min-width: 460px; }
+  .cohort-table-scroll table, .amort-table-scroll table, .comp-table-scroll table, .sens-table-scroll table { min-width: 460px; }
 
   .comp-table td.best { color: var(--green); font-weight: 700; }
   .comp-table tr.selected-row td { background: var(--chip-bg); }
@@ -250,6 +248,23 @@
   .foot-note a { color: var(--primary); }
   .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
   .pill { font-size: 10.5px; padding: 3px 9px; border-radius: 999px; background: var(--chip-bg); color: var(--muted); }
+
+  /* sensibilidad / puntos de quiebre */
+  .sens-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 760px) { .sens-grid { grid-template-columns: 1fr; } }
+  .sens-card { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: var(--surface-2); }
+  .sens-card .sens-label { font-size: 12px; font-weight: 700; color: var(--fg); margin-bottom: 8px; }
+  .sens-card .sens-row { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; color: var(--muted); }
+  .sens-card .sens-row b { color: var(--fg); font-family: "Montserrat",sans-serif; }
+  .sens-card .sens-margin { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: 12.5px; font-weight: 700; }
+  .sens-margin.ok { color: var(--green); }
+  .sens-margin.no { color: var(--red); }
+  .tornado-row { display: grid; grid-template-columns: 140px 1fr; align-items: center; gap: 8px; margin: 7px 0; font-size: 12px; }
+  .tornado-track { height: 22px; background: var(--surface-2); position: relative; border-radius: 4px; }
+  .tornado-track i { position: absolute; top: 3px; height: 16px; }
+  .tornado-track .left { background: var(--red); border-radius: 3px 0 0 3px; }
+  .tornado-track .right { background: var(--green); border-radius: 0 3px 3px 0; }
+  .tornado-track b { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--fg); }
 </style>
 </head>
 <body>
@@ -259,7 +274,7 @@
     <div class="hero-text">
       <span class="hero-eyebrow">MPM · Evaluación Técnico-Económica de un Modelo de Negocio para Servicios de Chancado Móvil de Pebbles</span>
       <h1>Calculadora de Factibilidad Técnico-Económica</h1>
-      <p>Compara Astec FT200CC, RM120X y Trakpactor 320SR bajo el mismo esquema de financiamiento 100% leasing, con compra escalonada de la flota. Ajusta los supuestos y revisa en vivo el VAN, la TIR y el payback de cada alternativa.</p>
+      <p>Compara los equipos evaluados bajo el mismo esquema de financiamiento 100% leasing, con compra escalonada de la flota. Ajusta los supuestos y revisa en vivo el VAN, la TIR, el payback y los puntos de quiebre de cada alternativa.</p>
     </div>
     <img class="hero-logo" alt="Logo MPM - Mantención Proyectos Montajes" src="data:image/png;base64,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">
   </div>
@@ -269,7 +284,7 @@
 
   <section class="card">
     <div class="section-title">1 · Selección de equipo y calendario de compra (leasing)</div>
-    <div class="section-sub">Compara Astec FT200CC, RM120X y Trakpactor 320SR bajo el mismo esquema de financiamiento. Cambia de pestaña para ver el flujo completo de cada alternativa.</div>
+    <div class="section-sub">Compara los equipos evaluados bajo el mismo esquema de financiamiento. Cambia de pestaña para ver el flujo completo de cada alternativa.</div>
     <div class="tabs" id="equipTabs"></div>
     <div class="two-col">
       <div class="equip-card">
@@ -340,7 +355,7 @@
 
       <div class="card" style="margin-bottom:18px;">
         <div class="section-title">4 · Cuadro de amortización (leasing, por equipo)</div>
-        <div class="section-sub">Cuota anual constante por unidad — interés y amortización de cada una de las 3 cuotas del leasing.</div>
+        <div class="section-sub">Cuota anual constante por unidad — interés y amortización de cada una de las cuotas del leasing.</div>
         <div class="amort-table-scroll table-scroll">
           <table id="amortTable"></table>
         </div>
@@ -355,42 +370,14 @@
         </details>
       </div>
 
-      <!-- NUEVA SECCIÓN: ANÁLISIS DE RIESGO ESTOCÁSTICO (MONTE CARLO) -->
       <section class="card">
-        <div class="section-title">6 · Análisis de Riesgo y Simulación (Monte Carlo)</div>
-        <div class="section-sub">Ejecuta 10.000 iteraciones variando de forma estocástica los ingresos y costos operativos para evaluar la incertidumbre del VAN.</div>
-        
-        <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap; margin-bottom: 14px;">
-          <button class="reset-btn" id="btnMonteCarlo" type="button" style="max-width: 280px; background: var(--primary); color: white;">
-            Ejecutar Simulación de Riesgo (10k)
-          </button>
-          <div id="mcStatus" style="font-size: 12.5px; color: var(--muted);">Haz clic para calcular la distribución probabilística.</div>
-        </div>
-
-        <!-- Tarjetas de resultados de riesgo -->
-        <div class="stat-row" id="mcStatRow" style="margin-bottom: 14px;">
-          <div class="stat-card">
-            <div class="label">VAN Esperado (P50)</div>
-            <div class="value" id="mcP50">—</div>
-            <div class="sub">Mediana de escenarios</div>
-          </div>
-          <div class="stat-card good">
-            <div class="label">VAN Conservador (P10)</div>
-            <div class="value" id="mcP10">—</div>
-            <div class="sub">90% de certeza de superar</div>
-          </div>
-          <div class="stat-card bad">
-            <div class="label">Probabilidad de Pérdida</div>
-            <div class="value" id="mcProb">—</div>
-            <div class="sub">Casos con VAN &lt; 0</div>
-          </div>
-        </div>
-
-        <!-- Gráfico de distribución -->
-        <div class="chart-wrap" style="background: var(--surface-2); border-radius: 10px; padding: 12px;">
-          <div style="height: 220px; position: relative;">
-            <canvas id="mcChart"></canvas>
-          </div>
+        <div class="section-title">6 · Análisis de Sensibilidad y Puntos de Quiebre</div>
+        <div class="section-sub">Para el equipo seleccionado en la pestaña activa. Puntos de quiebre: valor de Tarifa, Costo operacional o Capacidad (volumen) que lleva el VAN a cero, manteniendo todo lo demás constante — método de bisección. Margen de seguridad: distancia relativa entre el supuesto base y el punto de quiebre.</div>
+        <div class="sens-grid" id="sensCards"></div>
+        <div class="section-title" style="margin-top:4px;">Impacto en el VAN · variación ±15%</div>
+        <div id="sensTornado" style="margin-bottom:10px;"></div>
+        <div class="sens-table-scroll table-scroll">
+          <table id="sensTable"></table>
         </div>
       </section>
 
@@ -400,7 +387,7 @@
   <section class="card">
     <div class="section-title">Supuestos y fuentes</div>
     <p class="foot-note">
-      Metodología de flujo de caja replicada del modelo de leasing validado en Excel. Tratamiento tributario: mientras dura el leasing (3 años por equipo) la cuota completa (interés + amortización) es 100% gasto deducible, como arriendo — no hay depreciación. Al ejercer la opción de compra (10% del valor del equipo), el equipo pasa a ser propiedad de la empresa y se deprecia por ese 10%, a 8 años, desde el año siguiente al ejercicio. El calendario de compra es editable año por año: tú defines cuántos equipos se compran cada año (el botón "Generar calendario sugerido" solo propone un punto de partida = capacidad plena ÷ horas efectivas ÷ t/h del equipo, comprados al ritmo que indiques, equipos/año); el horizonte de evaluación es el año en que cierra el leasing del último equipo comprado — por eso cambia según el equipo y el calendario que uses. Capital de trabajo calculado sobre los ingresos a capacidad plena, retirado el año 0 y recuperado al cierre del horizonte, junto con el valor libro remanente de los equipos aún no depreciados. VAN = Σ Flujo<sub>t</sub>/(1+tasa)<sup>t</sup>, TIR por bisección. Precios desde cotizaciones reales: Astec Cotización N°158 (USD 985.600 + IVA), RAICO RM120X Cotización N°64-26-08 (EUR 799.000 + IVA), Komatsu/Powerscreen Trakpactor 320SR (valor de leasing CLP 742.050.000). Tarifa y costo operacional retrocalculados del contrato real Teck/Quebrada Blanca; Gastos Admin. y Ventas (15%) confirmado por el supervisor. <b>Pendiente de validar con la empresa:</b> la tasa de descuento (10% es una referencia inicial; para una empresa de este tamaño probablemente sea mayor, según observación del profesor guía) y si los mismos términos de leasing aplicarían a Astec y RM120X.
+      Metodología de flujo de caja replicada del modelo de leasing validado en Excel. Tratamiento tributario: mientras dura el leasing (por equipo) la cuota completa (interés + amortización) es 100% gasto deducible, como arriendo — no hay depreciación. Al ejercer la opción de compra, el equipo pasa a ser propiedad de la empresa y se deprecia por ese porcentaje residual, desde el año siguiente al ejercicio. El calendario de compra es editable año por año: tú defines cuántos equipos se compran cada año (el botón "Generar calendario sugerido" solo propone un punto de partida = capacidad plena ÷ horas efectivas ÷ t/h del equipo, comprados al ritmo que indiques, equipos/año); el horizonte de evaluación es el año en que cierra el leasing del último equipo comprado — por eso cambia según el equipo y el calendario que uses. Capital de trabajo calculado sobre los ingresos a capacidad plena, retirado el año 0 y recuperado al cierre del horizonte, junto con el valor libro remanente de los equipos aún no depreciados. VAN = Σ Flujo<sub>t</sub>/(1+tasa)<sup>t</sup>, TIR por bisección. Puntos de quiebre obtenidos por bisección sobre el mismo motor de flujo de caja, variable por variable. Tarifa y costo operacional retrocalculados del contrato real Teck/Quebrada Blanca; Gastos Admin. y Ventas (15%) confirmado por el supervisor. <b>Pendiente de validar con la empresa:</b> la tasa de descuento (10% es una referencia inicial; para una empresa de este tamaño probablemente sea mayor, según observación del profesor guía) y si los mismos términos de leasing aplicarían a todos los equipos.
     </p>
   </section>
 
@@ -429,6 +416,19 @@
       if (cum >= 0) return (t-1) + (-prev/flujos[t]);
     }
     return null;
+  }
+  // bisección genérica: busca x en [lo,hi] tal que f(x) = 0 (requiere cambio de signo)
+  function bisect(f, lo, hi, tol=1e-6, maxIter=80) {
+    let fLo = f(lo), fHi = f(hi);
+    if (fLo === 0) return lo;
+    if (fHi === 0) return hi;
+    if (fLo*fHi > 0) return null;
+    for (let i=0;i<maxIter;i++) {
+      const mid = (lo+hi)/2, fMid = f(mid);
+      if (Math.abs(fMid) < tol || (hi-lo)/2 < tol) return mid;
+      if ((fLo<0 && fMid<0) || (fLo>0 && fMid>0)) { lo=mid; fLo=fMid; } else hi=mid;
+    }
+    return (lo+hi)/2;
   }
 
   const COHORT_ROWS_DEFAULT = 10;
@@ -483,13 +483,12 @@
     return Math.max(1, Math.ceil((state.inp.capacidadPlena / state.inp.horasEfectivas) / eq.tphUnidad));
   }
 
-  // Hacemos accesible globalmente la función del motor de flujos para usarla en Monte Carlo
   window.computeLeasingFlujo = function(equipoKey) {
     const inp = state.inp;
     const eq = state.equipos[equipoKey];
     const valorEquipo = equipoValorCLP(equipoKey);
 
-    const cohortesBase = eq.cohortes; 
+    const cohortesBase = eq.cohortes;
     const compradas = cohortesBase.filter(c => c.cantidad > 0);
     const horizonte = compradas.length ? (compradas[compradas.length-1].anio + inp.plazoLeasing) : inp.plazoLeasing;
 
@@ -542,6 +541,17 @@
     return { equipoKey, valorEquipo, unidades: totalEquipos, horizonte, flota, totalEquipos, totalValorLibro, totalCapex, amort, rows, flujos, van, tir, payback, capTrabajoMonto };
   };
 
+  // Variante "pura" para sensibilidad: aplica un override temporal sobre state.inp,
+  // calcula el VAN con ese override y restaura el estado real — no deja rastro.
+  function vanConOverride(equipoKey, overrides) {
+    const saved = {};
+    for (const k in overrides) { saved[k] = state.inp[k]; state.inp[k] = overrides[k]; }
+    let van;
+    try { van = window.computeLeasingFlujo(equipoKey).van; }
+    finally { for (const k in overrides) state.inp[k] = saved[k]; }
+    return van;
+  }
+
   const DEFAULTS_INP = {
     capacidadPlena: 12894804,
     tarifa: 2990.93,
@@ -569,13 +579,13 @@
 
   const DEFAULTS_EQUIPOS = {
     astec: { nombre:"Astec FT200CC", origen:"Estados Unidos", kw:310, tphUnidad:385, precioMoneda:"USD", precioNativo:985600, disponibilidad:"Inmediata en Chile, sujeto a venta previa.", cohortes: defaultCohortesFor(385) },
-    rm120x: { nombre:"RM120X", origen:"Austria", kw:298.3, tphUnidad:350, precioMoneda:"EUR", precioNativo:799000, disponibilidad:"Entrega 60–75 días desde la orden de compra (oferta válida 7 días, sujeto a venta previa).", cohortes: defaultCohortesFor(350) },
-    trakpactor: { nombre:"Trakpactor 320SR", origen:"Reino Unido", kw:250, tphUnidad:320, precioMoneda:"CLP", precioNativo:742050000, disponibilidad:"01 unidad en stock (sujeto a venta previa) + 01 disponible en diciembre 2026. Resto por orden de compra escalonada.", cohortes: defaultCohortesFor(320) },
+    metso: { nombre:"Metso Lokotrack LT220D", origen:"Finlandia", kw:310, tphUnidad:330, precioMoneda:"CLP", precioNativo:659475000, disponibilidad:"Sujeto a confirmación y plazo de entrega del proveedor.", cohortes: defaultCohortesFor(330) },
+    sandvik: { nombre:"Sandvik QH332", origen:"Suecia", kw:261, tphUnidad:220, precioMoneda:"CLP", precioNativo:634920000, disponibilidad:"Sujeto a confirmación y plazo de entrega del proveedor.", cohortes: defaultCohortesFor(220) },
   };
-  const EQUIP_ORDER = ["trakpactor", "astec", "rm120x"];
+  const EQUIP_ORDER = ["astec", "metso", "sandvik"];
 
   window.state = {
-    equipoKey: "trakpactor",
+    equipoKey: "astec",
     inp: JSON.parse(JSON.stringify(DEFAULTS_INP)),
     equipos: JSON.parse(JSON.stringify(DEFAULTS_EQUIPOS)),
   };
@@ -834,6 +844,65 @@
       : `Definiste ${res.unidades} equipo(s) en total entre el año 0 y el año ${ultimoAnio}, es decir ${comparacion}. El horizonte de evaluación llega al año ${res.horizonte} — cuando cierra el leasing del último equipo comprado. Este calendario es solo un punto de partida: en futuros proyectos, edita libremente cuántos equipos se compran cada año.`;
   }
 
+  // ---------- Sensibilidad y puntos de quiebre (sobre el equipo seleccionado) ----------
+  // Para cada variable: bounds amplios y dirección en que subir la variable mejora (true) o empeora (false) el VAN.
+  const SENS_VARS = [
+    { key: "tarifa",         label: "Tarifa (CLP/ton)",            up: true,  lo: m=>m*0.2,  hi: m=>m*2.0  },
+    { key: "costoOp",        label: "Costo operacional (CLP/ton)", up: false, lo: m=>m*0.3,  hi: m=>m*3.5  },
+    { key: "capacidadPlena", label: "Capacidad / volumen (ton/año)", up: true, lo: m=>m*0.1, hi: m=>m*2.5 },
+  ];
+
+  function renderSensibilidad(key) {
+    const base = state.inp;
+    const cards = SENS_VARS.map(v => {
+      const baseVal = base[v.key];
+      const quiebre = bisect(x => vanConOverride(key, { [v.key]: x }), v.lo(baseVal), v.hi(baseVal));
+      let margenTxt, margenClass, quiebreTxt;
+      if (quiebre === null) {
+        quiebreTxt = "Sin punto de quiebre en el rango explorado";
+        margenTxt = "—"; margenClass = "";
+      } else {
+        const margen = v.up ? (baseVal - quiebre) / baseVal : (quiebre - baseVal) / baseVal;
+        quiebreTxt = v.key === "capacidadPlena" ? fmtNum(quiebre) : fmtNum(quiebre);
+        margenClass = margen >= 0 ? "ok" : "no";
+        margenTxt = (margen >= 0 ? "Margen de seguridad: " : "Ya está bajo el punto de quiebre: ") + fmtPct(Math.abs(margen));
+      }
+      return `<div class="sens-card">
+        <div class="sens-label">${v.label}</div>
+        <div class="sens-row"><span>Valor base</span><b>${fmtNum(baseVal)}</b></div>
+        <div class="sens-row"><span>Punto de quiebre</span><b>${quiebreTxt}</b></div>
+        <div class="sens-margin ${margenClass}">${margenTxt}</div>
+      </div>`;
+    }).join("");
+    document.getElementById("sensCards").innerHTML = cards;
+
+    // tornado ±15% y tabla de sensibilidad
+    const shocks = [-0.15, -0.10, -0.05, 0, 0.05, 0.10, 0.15];
+    const baseVan = vanConOverride(key, {});
+    const rowsData = SENS_VARS.map(v => {
+      const vans = shocks.map(s => vanConOverride(key, { [v.key]: base[v.key] * (1+s) }));
+      return { label: v.label, vans };
+    });
+
+    const deltas = rowsData.map(r => ({ label: r.label, lo: Math.min(...r.vans)-baseVan, hi: Math.max(...r.vans)-baseVan }))
+      .sort((a,b)=>(b.hi-b.lo)-(a.hi-a.lo));
+    const scale = Math.max(1, ...deltas.flatMap(d=>[Math.abs(d.lo), Math.abs(d.hi)]));
+    document.getElementById("sensTornado").innerHTML = deltas.map(d => `
+      <div class="tornado-row"><span>${d.label}</span>
+        <div class="tornado-track" title="${fmtCLPmm(d.lo)} a ${fmtCLPmm(d.hi)} MM">
+          <b style="left:50%"></b>
+          <i class="left" style="left:${50+Math.min(0,d.lo)/scale*50}%;width:${Math.max(0,-d.lo)/scale*50}%"></i>
+          <i class="right" style="left:50%;width:${Math.max(0,d.hi)/scale*50}%"></i>
+        </div>
+      </div>`).join("");
+
+    document.getElementById("sensTable").innerHTML = `
+      <thead><tr><th>Variable</th>${shocks.map(s=>`<th>${s>0?'+':''}${(s*100).toFixed(0)}%</th>`).join("")}</tr></thead>
+      <tbody>
+        ${rowsData.map(r => `<tr><td style="text-align:left;">${r.label}</td>${r.vans.map(v=>`<td${v<0?' style="color:var(--red)"':''}>${fmtCLPmm(v)}</td>`).join("")}</tr>`).join("")}
+      </tbody>`;
+  }
+
   function render() {
     syncFormValues();
     syncScheduleInputs();
@@ -961,12 +1030,14 @@
         ${labelRow("(+) Valor residual contable", r=>r.valorResidual)}
         <tr class="flujo-row"><td>Flujo de caja</td>${rows.map(r=>negCell(r.flujoYr)).join("")}</tr>
       </tbody>`;
+
+    renderSensibilidad(state.equipoKey);
   }
 
   function resetDefaults() {
     state.inp = JSON.parse(JSON.stringify(DEFAULTS_INP));
     state.equipos = JSON.parse(JSON.stringify(DEFAULTS_EQUIPOS));
-    state.equipoKey = "trakpactor";
+    state.equipoKey = "astec";
     render();
   }
 
@@ -982,101 +1053,6 @@
   buildForm();
   render();
 })();
-</script>
-
-<!-- SCRIPT PARA INTEGRAR MONTE CARLO CON EL MOTOR ACTUAL -->
-<script>
-let mcChartInstance = null;
-
-document.getElementById("btnMonteCarlo").addEventListener("click", () => {
-  const statusEl = document.getElementById("mcStatus");
-  statusEl.textContent = "Calculando 10.000 iteraciones...";
-  
-  setTimeout(() => {
-    const nSim = 10000;
-    const resultadosVan = [];
-    const tasaDescuento = window.state.inp.tasaDescuento;
-
-    function randomNormal(mean, std) {
-      let u = 0, v = 0;
-      while(u === 0) u = Math.random();
-      while(v === 0) v = Math.random();
-      let num = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
-      return num * std + mean;
-    }
-
-    const resBase = window.computeLeasingFlujo(window.state.equipoKey);
-    const baseFc = resBase.flujos;
-
-    for (let i = 0; i < nSim; i++) {
-      let factorOperativo = randomNormal(1.0, 0.08);
-      let fcSim = baseFc.map((val, idx) => idx === 0 ? val : val * factorOperativo);
-      
-      let vanSim = 0;
-      for (let t = 0; t < fcSim.length; t++) {
-        vanSim += fcSim[t] / Math.pow(1 + tasaDescuento, t);
-      }
-      resultadosVan.push(vanSim);
-    }
-
-    resultadosVan.sort((a, b) => a - b);
-
-    const p50 = resultadosVan[Math.floor(nSim * 0.50)];
-    const p10 = resultadosVan[Math.floor(nSim * 0.10)]; 
-    const probPerdida = (resultadosVan.filter(v => v < 0).length / nSim) * 100;
-
-    document.getElementById("mcP50").textContent = (p50 / 1e6).toFixed(0) + " MM";
-    document.getElementById("mcP10").textContent = (p10 / 1e6).toFixed(0) + " MM";
-    document.getElementById("mcProb").textContent = probPerdida.toFixed(1) + "%";
-    statusEl.textContent = "Simulación completada con éxito (10.000 iteraciones).";
-
-    let binsCount = 35;
-    let minVal = resultadosVan[0];
-    let maxVal = resultadosVan[resultadosVan.length - 1];
-    let binWidth = (maxVal - minVal) / binsCount;
-    let bins = new Array(binsCount).fill(0);
-    let binLabels = [];
-
-    for (let i = 0; i < binsCount; i++) {
-      let bStart = minVal + i * binWidth;
-      let bEnd = bStart + binWidth;
-      binLabels.push(((bStart + bEnd) / 2 / 1e6).toFixed(0) + "M");
-      for (let val of resultadosVan) {
-        if (val >= bStart && (i === binsCount - 1 ? val <= bEnd : val < bEnd)) {
-          bins[i]++;
-        }
-      }
-    }
-
-    const ctx = document.getElementById("mcChart").getContext("2d");
-    if (mcChartInstance) mcChartInstance.destroy();
-
-    mcChartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: binLabels,
-        datasets: [{
-          data: bins,
-          backgroundColor: '#497734',
-          borderRadius: 3
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          title: { display: true, text: 'Distribución de Probabilidad del VAN (Millones de CLP)' }
-        },
-        scales: {
-          x: { grid: { display: false }, title: { display: true, text: 'VAN (MM CLP)' } },
-          y: { grid: { color: 'rgba(0,0,0,0.05)' }, title: { display: true, text: 'Frecuencia' } }
-        }
-      }
-    });
-
-  }, 50);
-});
 </script>
 
 </body>
